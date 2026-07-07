@@ -1,0 +1,51 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+import '../models/teacher_list.dart';
+import '../models/teacher_profile.dart';
+import '../models/engineer_cards.dart';
+import '../models/engineer_feedback.dart';
+import '../models/student.dart';
+
+class ApiService {
+  static const String baseUrl = 'http://192.168.1.7:8080/api';
+
+  Future<List<TeacherList>> getEngineers() async {
+    final res = await http.get(Uri.parse('$baseUrl/teachers'));
+    _checkStatus(res);
+    final List data = jsonDecode(res.body);
+    return data.map((e) => TeacherList.fromJson(e)).toList();
+  }
+
+  Future<TeacherProfile> getEngineerProfile(int id) async {
+    final res = await http.get(Uri.parse('$baseUrl/teachers/$id'));
+    _checkStatus(res);
+    return TeacherProfile.fromJson(jsonDecode(res.body));
+  }
+
+  Future<EngineerCards> getEngineerCards(int id) async {
+    final res = await http.get(Uri.parse('$baseUrl/teachers/$id/dashboard'));
+    _checkStatus(res);
+    return EngineerCards.fromJson(jsonDecode(res.body));
+  }
+
+  Future<List<EngineerFeedback>> getEngineerFeedback(int id) async {
+    final res = await http.get(Uri.parse('$baseUrl/teachers/$id/feedback'));
+    _checkStatus(res);
+    final List data = jsonDecode(res.body);
+    return data.map((e) => EngineerFeedback.fromJson(e)).toList();
+  }
+
+  Future<List<StudentModel>> getStudents() async {
+    final res = await http.get(Uri.parse('$baseUrl/students'));
+    _checkStatus(res);
+    final List data = jsonDecode(res.body);
+    return data.map((e) => StudentModel.fromJson(e)).toList();
+  }
+
+  void _checkStatus(http.Response res) {
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('API error ${res.statusCode}: ${res.body}');
+    }
+  }
+}

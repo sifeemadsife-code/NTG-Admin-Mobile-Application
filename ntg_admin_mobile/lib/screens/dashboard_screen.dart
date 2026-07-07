@@ -1,0 +1,297 @@
+import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
+import '../services/api_service.dart';
+import '../models/teacher_list.dart';
+import '../models/student.dart';
+
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final _api = ApiService();
+  late Future<_DashboardData> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
+
+  Future<_DashboardData> _load() async {
+    final engineers = await _api.getEngineers();
+    final students = await _api.getStudents();
+    return _DashboardData(engineers: engineers, students: students);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Dashboard'),
+        titleTextStyle: const TextStyle(
+            color: Colors.white, fontWeight: FontWeight(900), fontSize: 28),
+        centerTitle: true,
+        backgroundColor: const Color(0xFF620000),
+        toolbarHeight: 70,
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadiusGeometry.only(
+          bottomRight: Radius.circular(30),
+          bottomLeft: Radius.circular(30),
+        )),
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async => setState(() => _future = _load()),
+        child: FutureBuilder<_DashboardData>(
+          future: _future,
+          builder: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snap.hasError) {
+              return _ErrorView(message: '${snap.error}');
+            }
+            final data = snap.data!;
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        title: 'Engineers',
+                        value: '${data.engineers.length}',
+                        icon: Icons.engineering,
+                        color: const Color(0xFF05172F),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatCard(
+                        title: 'Students',
+                        value: '${data.students.length}',
+                        icon: Icons.school,
+                        color: const Color(0xFF620000),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                const Padding(
+                  padding: EdgeInsets.all(8),
+                  child: Text('Experience by Engineer',
+                      style:
+                          TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                    height: 240,
+                    child: _ExperienceBarChart(engineers: data.engineers)),
+                const SizedBox(height: 24),
+                const Text('Students: Active vs Inactive',
+                    style:
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+                SizedBox(
+                    height: 220,
+                    child: _StudentsStatusPieChart(students: data.students)),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardData {
+  final List<TeacherList> engineers;
+  final List<StudentModel> students;
+  _DashboardData({required this.engineers, required this.students});
+}
+
+class _StatCard extends StatelessWidget {
+  final String title;
+  final String value;
+  final IconData icon;
+  final Color color;
+
+  const _StatCard(
+      {required this.title,
+      required this.value,
+      required this.icon,
+      required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: color,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: Colors.white),
+            const SizedBox(height: 8),
+            Text(value,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold)),
+            Text(title, style: const TextStyle(color: Colors.white70)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ExperienceBarChart extends StatelessWidget {
+  final List<TeacherList> engineers;
+  const _ExperienceBarChart({required this.engineers});
+
+  @override
+  Widget build(BuildContext context) {
+    final top = engineers.take(7).toList();
+    if (top.isEmpty) return const Center(child: Text('No data'));
+
+    final maxExp =
+        top.map((e) => e.experience).fold<int>(0, (a, b) => a > b ? a : b);
+
+    return BarChart(
+      BarChartData(
+        alignment: BarChartAlignment.spaceAround,
+        maxY: (maxExp + 2).toDouble(),
+        barTouchData: BarTouchData(enabled: true),
+        titlesData: FlTitlesData(
+          leftTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: true, reservedSize: 28)),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              getTitlesWidget: (value, meta) {
+                final i = value.toInt();
+                if (i < 0 || i >= top.length) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(top[i].firstName,
+                      style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF620000),
+                          fontWeight: FontWeight.bold)),
+                );
+              },
+            ),
+          ),
+          topTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        ),
+        borderData: FlBorderData(show: false),
+        gridData: const FlGridData(show: true, drawVerticalLine: false),
+        barGroups: [
+          for (int i = 0; i < top.length; i++)
+            BarChartGroupData(
+              x: i,
+              barRods: [
+                BarChartRodData(
+                  toY: top[i].experience.toDouble(),
+                  color: const Color(0xFF620000),
+                  width: 22,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StudentsStatusPieChart extends StatelessWidget {
+  final List<StudentModel> students;
+  const _StudentsStatusPieChart({required this.students});
+
+  @override
+  Widget build(BuildContext context) {
+    if (students.isEmpty) return const Center(child: Text('No data'));
+    final inactive = students.where((s) => s.status).length;
+    final active = students.length - inactive;
+    return Row(
+      children: [
+        Expanded(
+          child: PieChart(
+            PieChartData(
+              sectionsSpace: 2,
+              centerSpaceRadius: 40,
+              sections: [
+                PieChartSectionData(
+                  value: active.toDouble(),
+                  title: '$active',
+                  color: const Color.fromARGB(255, 16, 206, 22),
+                  radius: 60,
+                  titleStyle: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold),
+                ),
+                PieChartSectionData(
+                  value: inactive.toDouble(),
+                  title: '$inactive',
+                  color: const Color(0xFF620000),
+                  radius: 60,
+                  titleStyle: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const _LegendDot(
+            color: Color.fromARGB(255, 16, 206, 22), label: 'Active'),
+        const SizedBox(width: 12),
+        const _LegendDot(color: Color(0xFF620000), label: 'Inactive'),
+        const SizedBox(width: 16),
+      ],
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final Color color;
+  final String label;
+  const _LegendDot({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 6),
+        Text(label),
+      ],
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  final String message;
+  const _ErrorView({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child:
+            Text('Error loading data:\n$message', textAlign: TextAlign.center),
+      ),
+    );
+  }
+}

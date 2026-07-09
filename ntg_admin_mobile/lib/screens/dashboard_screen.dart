@@ -98,6 +98,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         color: const Color(0xFF620000),
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: FutureBuilder<int>(
                         future: _api.getProgramsCount(),

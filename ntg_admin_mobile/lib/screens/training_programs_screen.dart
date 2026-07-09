@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:ntg_flutter_viewer/models/training_programs_list.dart';
+import 'package:ntg_flutter_viewer/screens/program_details_screen.dart';
 import '../services/api_service.dart';
 
 class TrainingProgramsScreen extends StatefulWidget {
@@ -117,8 +118,9 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
                   return Center(child: Text('Error: ${snap.error}'));
                 }
                 final list = _filter(snap.data ?? []);
-                if (list.isEmpty)
+                if (list.isEmpty) {
                   return const Center(child: Text('No Programs'));
+                }
                 return ListView.separated(
                   itemCount: list.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
@@ -137,6 +139,12 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
                       trailing: const Icon(
                         Icons.arrow_right_sharp,
                         size: 30,
+                      ),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) =>
+                                ProgramDetailsScreen(programId: e.id)),
                       ),
                     );
                   },

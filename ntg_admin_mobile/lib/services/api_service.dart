@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ffi';
 import 'package:http/http.dart' as http;
+import 'package:ntg_flutter_viewer/models/program_details.dart';
 import 'package:ntg_flutter_viewer/models/training_programs_list.dart';
 
 import '../models/teacher_list.dart';
@@ -10,7 +11,7 @@ import '../models/engineer_feedback.dart';
 import '../models/student.dart';
 
 class ApiService {
-  static const String baseUrl = 'http://192.168.1.7:8080/api';
+  static const String baseUrl = 'http://10.0.2.2:8080/api';
 
   Future<List<TeacherList>> getEngineers() async {
     final res = await http.get(Uri.parse('$baseUrl/teachers'));
@@ -25,8 +26,19 @@ class ApiService {
     return TeacherProfile.fromJson(jsonDecode(res.body));
   }
 
+  Future<ProgramDetails> getProgramDetails(int id) async {
+    final res = await http.get(Uri.parse('$baseUrl/training-programs/$id'));
+    _checkStatus(res);
+    return ProgramDetails.fromJson(jsonDecode(res.body));
+  }
+
   Future<int> getProgramsCount() async {
     final res = await http.get(Uri.parse('$baseUrl/training-programs/count'));
+    _checkStatus(res);
+    return int.parse(res.body);
+  }
+  Future<int> getStudentsCount() async {
+    final res = await http.get(Uri.parse('$baseUrl/students/count'));
     _checkStatus(res);
     return int.parse(res.body);
   }

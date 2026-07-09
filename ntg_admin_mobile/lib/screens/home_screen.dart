@@ -24,32 +24,42 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final inactiveColor = isDark ? Colors.white : Colors.black;
+    final navBackground = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+
     return Scaffold(
       body: _pages[_index],
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(20),
-        child: GNav(
-            rippleColor: const Color.fromARGB(255, 145, 18, 18),
-            hoverColor: const Color.fromARGB(255, 66, 24, 24),
-            gap: 8,
-            activeColor: Colors.white,
-            iconSize: 24,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            duration: const Duration(milliseconds: 400),
-            tabBackgroundColor: const Color(0xFF620000),
-            color: Colors.black,
-            selectedIndex: _index,
-            onTabChange: (value) {
-              setState(() {
-                _index = value;
-              });
-            },
-            tabs: const [
-              GButton(icon: Icons.dashboard_rounded, text: "Dashboard"),
-              GButton(icon: Icons.engineering_rounded, text: "Engineers"),
-              GButton(icon: Icons.school_rounded, text: "Students"),
-              GButton(icon: Icons.computer_rounded, text: "Programs"),
-            ]),
+        child: Container(
+          decoration: BoxDecoration(
+            color: navBackground,
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: GNav(
+              rippleColor: const Color.fromARGB(255, 145, 18, 18),
+              hoverColor: const Color.fromARGB(255, 66, 24, 24),
+              gap: 8,
+              activeColor: Colors.white,
+              iconSize: 24,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              duration: const Duration(milliseconds: 400),
+              tabBackgroundColor: const Color(0xFF620000),
+              color: inactiveColor,
+              selectedIndex: _index,
+              onTabChange: (value) {
+                setState(() {
+                  _index = value;
+                });
+              },
+              tabs: const [
+                GButton(icon: Icons.dashboard_rounded, text: "Dashboard"),
+                GButton(icon: Icons.engineering_rounded, text: "Engineers"),
+                GButton(icon: Icons.school_rounded, text: "Students"),
+                GButton(icon: Icons.computer_rounded, text: "Programs"),
+              ]),
+        ),
       ),
     );
   }

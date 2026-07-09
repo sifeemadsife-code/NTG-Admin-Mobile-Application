@@ -28,6 +28,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return _DashboardData(engineers: engineers, students: students);
   }
 
+  Future<void> _refresh() async {
+    final data = await _load();
+    if (!mounted) return;
+    setState(() {
+      _future = Future.value(data);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -65,7 +73,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         )),
       ),
       body: RefreshIndicator(
-        onRefresh: () async => setState(() => _future = _load()),
+        onRefresh: _refresh,
         child: FutureBuilder<_DashboardData>(
           future: _future,
           builder: (context, snap) {

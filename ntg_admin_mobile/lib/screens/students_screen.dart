@@ -46,6 +46,13 @@ class _StudentsScreenState extends State<StudentsScreen> {
           (s.grade ?? '').toLowerCase().contains(q);
     }).toList();
   }
+  Future<void> _refresh() async {
+    final data = await _api.getStudents();
+    if (!mounted) return;
+    setState(() {
+      _future = Future.value(data);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +105,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
         padding: const EdgeInsets.all(10),
         child: Card(
           child: RefreshIndicator(
-            onRefresh: () async => setState(() => _future = _api.getStudents()),
+            onRefresh: _refresh,
             child: FutureBuilder<List<StudentModel>>(
               future: _future,
               builder: (context, snap) {

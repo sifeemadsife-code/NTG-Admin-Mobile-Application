@@ -47,6 +47,14 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
     }).toList();
   }
 
+  Future<void> _refresh() async {
+    final data = await _api.getPrograms();
+    if (!mounted) return;
+    setState(() {
+      _future = Future.value(data);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -97,48 +105,43 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
       body: Padding(
         padding: const EdgeInsets.all(10),
         child: Card(
-          color: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.all(5.0),
-            child: RefreshIndicator(
-              onRefresh: () async =>
-                  setState(() => _future = _api.getPrograms()),
-              child: FutureBuilder<List<TrainingProgramsList>>(
-                future: _future,
-                builder: (context, snap) {
-                  if (snap.connectionState != ConnectionState.done) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snap.hasError) {
-                    return Center(child: Text('Error: ${snap.error}'));
-                  }
-                  final list = _filter(snap.data ?? []);
-                  if (list.isEmpty)
-                    return const Center(child: Text('No Programs'));
-                  return ListView.separated(
-                    itemCount: list.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (context, i) {
-                      final e = list[i];
-                      return ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: const Color(0xFF620000),
-                          child: Text('${e.id}',
-                              style: const TextStyle(color: Colors.white)),
-                        ),
-                        title: Text(e.programName),
-                        subtitle: Text(
-                          'Start Date: ${DateFormat('dd/MM/yyyy').format(e.startDate)}',
-                        ),
-                        trailing: const Icon(
-                          Icons.arrow_right_sharp,
-                          size: 30,
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
+          child: RefreshIndicator(
+            onRefresh: _refresh,
+            child: FutureBuilder<List<TrainingProgramsList>>(
+              future: _future,
+              builder: (context, snap) {
+                if (snap.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snap.hasError) {
+                  return Center(child: Text('Error: ${snap.error}'));
+                }
+                final list = _filter(snap.data ?? []);
+                if (list.isEmpty)
+                  return const Center(child: Text('No Programs'));
+                return ListView.separated(
+                  itemCount: list.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, i) {
+                    final e = list[i];
+                    return ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: const Color(0xFF620000),
+                        child: Text('${e.id}',
+                            style: const TextStyle(color: Colors.white)),
+                      ),
+                      title: Text(e.programName),
+                      subtitle: Text(
+                        'Start Date: ${DateFormat('dd/MM/yyyy').format(e.startDate)}',
+                      ),
+                      trailing: const Icon(
+                        Icons.arrow_right_sharp,
+                        size: 30,
+                      ),
+                    );
+                  },
+                );
+              },
             ),
           ),
         ),

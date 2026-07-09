@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:intl/intl.dart';
 import '../services/api_service.dart';
 import '../models/teacher_profile.dart';
 import '../models/engineer_cards.dart';
@@ -80,6 +81,20 @@ class _EngineerDetailsScreenState extends State<EngineerDetailsScreen> {
                       style: const TextStyle(
                           fontSize: 22, fontWeight: FontWeight.bold))),
               Center(
+                  child: Card(
+                color: Colors.green,
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 5, horizontal: 15),
+                  child: Text(
+                      '${d.profile.status! ? 'Leave' : 'Active'} ' ?? ' - ',
+                      style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white)),
+                ),
+              )),
+              Center(
                   child: Text(d.profile.email,
                       style: const TextStyle(color: Colors.grey))),
               const SizedBox(height: 20),
@@ -141,6 +156,19 @@ class _EngineerDetailsScreenState extends State<EngineerDetailsScreen> {
                   label: 'Experience',
                   value: '${d.profile.numberOfYearsOfExperience ?? 0} years'),
               _InfoRow(label: 'Address', value: d.profile.address ?? '-'),
+              _InfoRow(
+                  label: 'Birth Date',
+                  value:
+                      "${d.profile.birthDate != null ? DateFormat('MMM dd, yyyy').format(d.profile.birthDate!) : 'N/A'}"),
+              _InfoRow(
+                  label: 'Gender',
+                  value:
+                      '${d.profile.gender == 'M' ? 'Male' : 'Female' ?? '-'}'),
+              _InfoRow(
+                  label: 'Religion', value: '${d.profile.religion ?? '-'}'),
+              _InfoRow(
+                  label: 'National Number',
+                  value: '${d.profile.nationalNumber ?? '-'}'),
               const SizedBox(height: 24),
               const Text('Feedback',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),

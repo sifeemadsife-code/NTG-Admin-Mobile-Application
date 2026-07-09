@@ -12,6 +12,9 @@ class StudentsScreen extends StatefulWidget {
 class _StudentsScreenState extends State<StudentsScreen> {
   final _api = ApiService();
   late Future<List<StudentModel>> _future;
+  bool _isSearching = false;
+  final _searchController = TextEditingController();
+  String _query = '';
 
   @override
   void initState() {
@@ -20,13 +23,69 @@ class _StudentsScreenState extends State<StudentsScreen> {
   }
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _toggleSearch() {
+    setState(() {
+      _isSearching = !_isSearching;
+      if (!_isSearching) {
+        _searchController.clear();
+        _query = '';
+      }
+    });
+  }
+
+  List<StudentModel> _filter(List<StudentModel> list) {
+    if (_query.isEmpty) return list;
+    final q = _query.toLowerCase();
+    return list.where((s) {
+      return s.fullName.toLowerCase().contains(q) ||
+          (s.grade ?? '').toLowerCase().contains(q);
+    }).toList();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF620000),
       appBar: AppBar(
-        title: const Text('Students'),
+        title: _isSearching
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  hintText: "Search Students..",
+                  hintStyle: TextStyle(color: Colors.white),
+                  border: InputBorder.none,
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    _query = value;
+                  });
+                },
+              )
+            : const Text('Students'),
+        leading: const Padding(
+          padding: EdgeInsets.only(left: 15),
+          child: Icon(
+            Icons.school_rounded,
+            color: Colors.white,
+            size: 40,
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: Icon(_isSearching ? Icons.close : Icons.search,
+                color: Colors.white, size: 30),
+            onPressed: _toggleSearch,
+          ),
+        ],
         titleTextStyle: const TextStyle(
             color: Colors.white, fontWeight: FontWeight(900), fontSize: 28),
-        centerTitle: true,
         backgroundColor: const Color(0xFF620000),
         toolbarHeight: 70,
         shape: const RoundedRectangleBorder(
@@ -35,42 +94,48 @@ class _StudentsScreenState extends State<StudentsScreen> {
           bottomLeft: Radius.circular(30),
         )),
       ),
-      body: RefreshIndicator(
-        onRefresh: () async => setState(() => _future = _api.getStudents()),
-        child: FutureBuilder<List<StudentModel>>(
-          future: _future,
-          builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snap.hasError) {
-              return Center(child: Text('Error: ${snap.error}'));
-            }
-            final list = snap.data ?? [];
-            if (list.isEmpty) return const Center(child: Text('No students'));
-            return ListView.separated(
-              itemCount: list.length,
-              separatorBuilder: (_, __) => const Divider(height: 1),
-              itemBuilder: (context, i) {
-                final s = list[i];
-                return ListTile(
-                  leading: CircleAvatar(
-                      child: Text(
-                    '${s.id}',
-                  )),
-                  title: Text(s.fullName),
-                  subtitle: Text('Grade: ${s.grade ?? '-'}'),
-                  trailing: Chip(
-                    label: Text(s.status ? 'Inactive' : 'Active',
-                        style: TextStyle(color: Colors.white)),
-                    backgroundColor: s.status
-                        ? const Color(0xFF620000)
-                        : const Color.fromARGB(255, 18, 145, 22),
-                  ),
+      body: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Card(
+          child: RefreshIndicator(
+            onRefresh: () async => setState(() => _future = _api.getStudents()),
+            child: FutureBuilder<List<StudentModel>>(
+              future: _future,
+              builder: (context, snap) {
+                if (snap.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snap.hasError) {
+                  return Center(child: Text('Error: ${snap.error}'));
+                }
+                final list = _filter(snap.data ?? []);
+                if (list.isEmpty)
+                  return const Center(child: Text('No students'));
+                return ListView.separated(
+                  itemCount: list.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, i) {
+                    final s = list[i];
+                    return ListTile(
+                      leading: CircleAvatar(
+                          child: Text(
+                        '${s.id}',
+                      )),
+                      title: Text(s.fullName),
+                      subtitle: Text('Grade: ${s.grade ?? '-'}'),
+                      trailing: Chip(
+                        label: Text(s.status ? 'Inactive' : 'Active',
+                            style: TextStyle(color: Colors.white)),
+                        backgroundColor: s.status
+                            ? const Color(0xFF620000)
+                            : const Color.fromARGB(255, 18, 145, 22),
+                      ),
+                    );
+                  },
                 );
               },
-            );
-          },
+            ),
+          ),
         ),
       ),
     );

@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="ntg_admin_mobile"
+        android:label="NTG Admin"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

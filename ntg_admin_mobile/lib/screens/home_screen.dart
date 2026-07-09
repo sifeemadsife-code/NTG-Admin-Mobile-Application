@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
+import 'package:ntg_flutter_viewer/screens/training_programs_screen.dart';
 import 'dashboard_screen.dart';
 import 'engineers_screen.dart';
 import 'students_screen.dart';
@@ -18,6 +19,7 @@ class _HomeScreenState extends State<HomeScreen> {
     DashboardScreen(),
     EngineersScreen(),
     StudentsScreen(),
+    TrainingProgramsScreen()
   ];
 
   @override
@@ -25,16 +27,16 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: _pages[_index],
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(30),
+        padding: const EdgeInsets.all(20),
         child: GNav(
-            rippleColor: Color.fromARGB(255, 145, 18, 18),
-            hoverColor: Color.fromARGB(255, 66, 24, 24),
+            rippleColor: const Color.fromARGB(255, 145, 18, 18),
+            hoverColor: const Color.fromARGB(255, 66, 24, 24),
             gap: 8,
             activeColor: Colors.white,
             iconSize: 24,
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            duration: Duration(milliseconds: 400),
-            tabBackgroundColor: Color(0xFF620000),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            duration: const Duration(milliseconds: 400),
+            tabBackgroundColor: const Color(0xFF620000),
             color: Colors.black,
             selectedIndex: _index,
             onTabChange: (value) {
@@ -46,6 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
               GButton(icon: Icons.dashboard_rounded, text: "Dashboard"),
               GButton(icon: Icons.engineering_rounded, text: "Engineers"),
               GButton(icon: Icons.school_rounded, text: "Students"),
+              GButton(icon: Icons.computer_rounded, text: "Programs"),
             ]),
       ),
     );

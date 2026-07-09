@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:ntg_flutter_viewer/screens/settings.dart';
 import '../services/api_service.dart';
 import '../models/teacher_list.dart';
 import '../models/student.dart';
@@ -34,9 +35,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
         title: const Text('Dashboard'),
         titleTextStyle: const TextStyle(
             color: Colors.white, fontWeight: FontWeight(900), fontSize: 28),
-        centerTitle: true,
         backgroundColor: const Color(0xFF620000),
+        leading: const Padding(
+          padding: EdgeInsets.only(left: 15),
+          child: Icon(
+            Icons.dashboard,
+            color: Colors.white,
+            size: 35,
+          ),
+        ),
         toolbarHeight: 70,
+        actions: [
+          IconButton(
+              onPressed: () {
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (context) => const Settings()));
+              },
+              icon: const Icon(
+                Icons.settings,
+                color: Colors.white,
+                size: 35,
+              ))
+        ],
+        actionsPadding: const EdgeInsets.only(right: 15),
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadiusGeometry.only(
           bottomRight: Radius.circular(30),
@@ -77,6 +98,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         color: const Color(0xFF620000),
                       ),
                     ),
+                    Expanded(
+                      child: FutureBuilder<int>(
+                        future: _api.getProgramsCount(),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const _StatCard(
+                              title: 'Programs',
+                              value: '...',
+                              icon: Icons.computer_rounded,
+                              color: Color(0xFF05172F),
+                            );
+                          }
+
+                          if (snapshot.hasError) {
+                            return const _StatCard(
+                              title: 'Programs',
+                              value: '0',
+                              icon: Icons.computer_rounded,
+                              color: Color(0xFF05172F),
+                            );
+                          }
+
+                          return _StatCard(
+                            title: 'Programs',
+                            value: snapshot.data.toString(),
+                            icon: Icons.computer_rounded,
+                            color: const Color(0xFF05172F),
+                          );
+                        },
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -91,9 +144,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     height: 240,
                     child: _ExperienceBarChart(engineers: data.engineers)),
                 const SizedBox(height: 24),
-                const Text('Students: Active vs Inactive',
-                    style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const Padding(
+                  padding: EdgeInsets.all(8),
+                  child: Text('Students: Active vs Inactive',
+                      style:
+                          TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+                ),
                 const SizedBox(height: 12),
                 SizedBox(
                     height: 220,
@@ -155,7 +211,7 @@ class _ExperienceBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final top = engineers.take(7).toList();
+    final top = engineers.take(5).toList();
     if (top.isEmpty) return const Center(child: Text('No data'));
 
     final maxExp =
@@ -224,35 +280,37 @@ class _StudentsStatusPieChart extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: PieChart(
-            PieChartData(
-              sectionsSpace: 2,
-              centerSpaceRadius: 40,
-              sections: [
-                PieChartSectionData(
-                  value: active.toDouble(),
-                  title: '$active',
-                  color: const Color.fromARGB(255, 16, 206, 22),
-                  radius: 60,
-                  titleStyle: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
-                ),
-                PieChartSectionData(
-                  value: inactive.toDouble(),
-                  title: '$inactive',
-                  color: const Color(0xFF620000),
-                  radius: 60,
-                  titleStyle: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
-                ),
-              ],
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: PieChart(
+              PieChartData(
+                sectionsSpace: 2,
+                centerSpaceRadius: 40,
+                sections: [
+                  PieChartSectionData(
+                    value: active.toDouble(),
+                    title: '$active',
+                    color: Colors.green,
+                    radius: 60,
+                    titleStyle: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                  PieChartSectionData(
+                    value: inactive.toDouble(),
+                    title: '$inactive',
+                    color: Colors.red,
+                    radius: 60,
+                    titleStyle: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        const _LegendDot(
-            color: Color.fromARGB(255, 16, 206, 22), label: 'Active'),
+        const _LegendDot(color: Colors.green, label: 'Active'),
         const SizedBox(width: 12),
-        const _LegendDot(color: Color(0xFF620000), label: 'Inactive'),
+        const _LegendDot(color: Colors.red, label: 'Inactive'),
         const SizedBox(width: 16),
       ],
     );
@@ -263,7 +321,6 @@ class _LegendDot extends StatelessWidget {
   final Color color;
   final String label;
   const _LegendDot({required this.color, required this.label});
-
   @override
   Widget build(BuildContext context) {
     return Row(

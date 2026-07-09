@@ -7,17 +7,26 @@ class TeacherProfile {
   final String? education;
   final String? employmentHistory;
   final int? numberOfYearsOfExperience;
+  final DateTime? birthDate;
+  final String? gender;
+  final String? religion;
+  final int? nationalNumber;
+  final bool? status;
 
-  TeacherProfile({
-    required this.id,
-    required this.firstName,
-    required this.lastName,
-    required this.email,
-    this.address,
-    this.education,
-    this.employmentHistory,
-    this.numberOfYearsOfExperience,
-  });
+  TeacherProfile(
+      {required this.id,
+      required this.firstName,
+      required this.lastName,
+      required this.email,
+      this.address,
+      this.education,
+      this.employmentHistory,
+      this.numberOfYearsOfExperience,
+      this.birthDate,
+      this.gender,
+      this.religion,
+      this.nationalNumber,
+      this.status});
 
   factory TeacherProfile.fromJson(Map<String, dynamic> json) {
     return TeacherProfile(
@@ -29,6 +38,11 @@ class TeacherProfile {
       education: json['education'],
       employmentHistory: json['employmentHistory'],
       numberOfYearsOfExperience: json['numberOfYearsOfExperience'],
+      birthDate: json['birthDate'] != null ? DateTime.parse(json['birthDate']) : null,
+      gender: json['gender'],
+      religion: json['religion'],
+      nationalNumber: json['nationalNumber'],
+      status: json['status'],
     );
   }
 

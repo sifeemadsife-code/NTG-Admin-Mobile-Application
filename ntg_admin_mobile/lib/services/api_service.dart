@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:ffi';
 import 'package:http/http.dart' as http;
+import 'package:ntg_flutter_viewer/models/training_programs_list.dart';
 
 import '../models/teacher_list.dart';
 import '../models/teacher_profile.dart';
@@ -23,6 +25,12 @@ class ApiService {
     return TeacherProfile.fromJson(jsonDecode(res.body));
   }
 
+  Future<int> getProgramsCount() async {
+    final res = await http.get(Uri.parse('$baseUrl/training-programs/count'));
+    _checkStatus(res);
+    return int.parse(res.body);
+  }
+
   Future<EngineerCards> getEngineerCards(int id) async {
     final res = await http.get(Uri.parse('$baseUrl/teachers/$id/dashboard'));
     _checkStatus(res);
@@ -41,6 +49,14 @@ class ApiService {
     _checkStatus(res);
     final List data = jsonDecode(res.body);
     return data.map((e) => StudentModel.fromJson(e)).toList();
+  }
+
+  Future<List<TrainingProgramsList>> getPrograms() async {
+    final res = await http.get(Uri.parse('$baseUrl/training-programs'));
+    print(res.body);
+    _checkStatus(res);
+    final List data = jsonDecode(res.body);
+    return data.map((e) => TrainingProgramsList.fromJson(e)).toList();
   }
 
   void _checkStatus(http.Response res) {

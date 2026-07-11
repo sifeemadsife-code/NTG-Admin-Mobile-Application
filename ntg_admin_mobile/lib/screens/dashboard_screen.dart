@@ -220,12 +220,11 @@ class _ExperienceBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final top = engineers.take(5).toList();
+    engineers.sort((a, b) => b.experience.compareTo(a.experience));
+    final top = engineers.take(3).toList();
     if (top.isEmpty) return const Center(child: Text('No data'));
-
     final maxExp =
         top.map((e) => e.experience).fold<int>(0, (a, b) => a > b ? a : b);
-
     return BarChart(
       BarChartData(
         alignment: BarChartAlignment.spaceAround,
@@ -242,7 +241,7 @@ class _ExperienceBarChart extends StatelessWidget {
                 if (i < 0 || i >= top.length) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text(top[i].firstName,
+                  child: Text("${top[i].firstName} ${top[i].lastName}",
                       style: const TextStyle(
                           fontSize: 11,
                           color: Color(0xFF620000),

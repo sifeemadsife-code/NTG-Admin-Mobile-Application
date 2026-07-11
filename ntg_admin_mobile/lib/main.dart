@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ntg_flutter_viewer/screens/login_screen.dart';
 import 'screens/home_screen.dart';
 import 'theme/theme_controller.dart';
 
@@ -35,7 +36,7 @@ class MyApp extends StatelessWidget {
             scaffoldBackgroundColor: const Color(0xFF121212),
             cardTheme: const CardThemeData(elevation: 1),
           ),
-          home: const HomeScreen(),
+          home: const LoginScreen(),
         );
       },
     );

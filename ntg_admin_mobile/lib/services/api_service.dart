@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:ffi';
 import 'package:http/http.dart' as http;
+import 'package:ntg_flutter_viewer/models/auth_response.dart';
 import 'package:ntg_flutter_viewer/models/program_details.dart';
 import 'package:ntg_flutter_viewer/models/training_programs_list.dart';
 
@@ -13,6 +13,17 @@ import '../models/student.dart';
 class ApiService {
   static const String baseUrl = 'http://10.0.2.2:8080/api';
 
+  Future<AuthResponse> login(String email, String password) async {
+  final res = await http.post(
+    Uri.parse('$baseUrl/auth/login'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode({'email': email, 'password': password}),
+  );
+  if (res.statusCode < 200 || res.statusCode >= 300) {
+    throw Exception('Invalid email or password');
+  }
+  return AuthResponse.fromJson(jsonDecode(res.body));
+}
   Future<List<TeacherList>> getEngineers() async {
     final res = await http.get(Uri.parse('$baseUrl/teachers'));
     _checkStatus(res);
@@ -65,7 +76,6 @@ class ApiService {
 
   Future<List<TrainingProgramsList>> getPrograms() async {
     final res = await http.get(Uri.parse('$baseUrl/training-programs'));
-    print(res.body);
     _checkStatus(res);
     final List data = jsonDecode(res.body);
     return data.map((e) => TrainingProgramsList.fromJson(e)).toList();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ntg_flutter_viewer/screens/student_details_screen.dart';
 import '../services/api_service.dart';
 import '../models/student.dart';
 
@@ -46,6 +47,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
           (s.grade ?? '').toLowerCase().contains(q);
     }).toList();
   }
+
   Future<void> _refresh() async {
     final data = await _api.getStudents();
     if (!mounted) return;
@@ -124,18 +126,40 @@ class _StudentsScreenState extends State<StudentsScreen> {
                   itemBuilder: (context, i) {
                     final s = list[i];
                     return ListTile(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => StudentDetailsScreen(
+                              studentId: s.id,
+                            ),
+                          ),
+                        );
+                      },
                       leading: CircleAvatar(
                           child: Text(
                         '${s.id}',
                       )),
                       title: Text(s.fullName),
                       subtitle: Text('Grade: ${s.grade ?? '-'}'),
-                      trailing: Chip(
-                        label: Text(s.status ? 'Inactive' : 'Active',
-                            style: TextStyle(color: Colors.white)),
-                        backgroundColor: s.status
-                            ? const Color(0xFF620000)
-                            : const Color.fromARGB(255, 18, 145, 22),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Chip(
+                            label: Text(
+                              s.status ? 'Inactive' : 'Active',
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                            backgroundColor: s.status
+                                ? const Color(0xFF620000)
+                                : const Color.fromARGB(255, 18, 145, 22),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(
+                            Icons.arrow_right_sharp,
+                            size: 30,
+                          ),
+                        ],
                       ),
                     );
                   },

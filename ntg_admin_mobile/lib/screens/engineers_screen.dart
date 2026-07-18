@@ -135,9 +135,18 @@ class _EngineersScreenState extends State<EngineersScreen> {
                       ),
                       title: Text(e.fullName),
                       subtitle: Text('${e.education} • ${e.experience} yrs'),
-                      trailing: Icon(Icons.circle,
-                          size: 12,
-                          color: e.status ? Colors.red : Colors.green),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.circle,
+                            size: 10,
+                            color: e.status ? Colors.red : Colors.green,
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.arrow_right_sharp),
+                        ],
+                      ),
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(

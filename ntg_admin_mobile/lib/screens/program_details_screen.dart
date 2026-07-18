@@ -6,11 +6,10 @@ import 'package:ntg_flutter_viewer/services/api_service.dart';
 
 class ProgramDetailsScreen extends StatefulWidget {
   final int programId;
+  final String? gradeName;
 
-  const ProgramDetailsScreen({
-    super.key,
-    required this.programId,
-  });
+  const ProgramDetailsScreen(
+      {super.key, required this.programId, required this.gradeName});
 
   @override
   State<ProgramDetailsScreen> createState() => _ProgramDetailsScreenState();
@@ -196,8 +195,8 @@ class _ProgramDetailsScreenState extends State<ProgramDetailsScreen> {
                 value: d.program.location,
               ),
               _InfoRow(
-                label: 'Total Students',
-                value: '${d.program.totalStudents} Students',
+                label: 'For Grade',
+                value: '${widget.gradeName}',
               ),
               _InfoRow(
                 label: 'Start Date',
@@ -208,53 +207,6 @@ class _ProgramDetailsScreenState extends State<ProgramDetailsScreen> {
                 value: DateFormat('MMM dd, yyyy').format(d.program.endDate),
               ),
               const SizedBox(height: 24),
-              const SizedBox(height: 20),
-              const Text(
-                'Students Overview',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 30),
-              SizedBox(
-                height: 160,
-                child: PieChart(
-                  PieChartData(
-                    sectionsSpace: 2,
-                    centerSpaceRadius: 45,
-                    sections: [
-                      PieChartSectionData(
-                        value: enrolled,
-                        color: const Color(0xFF620000),
-                        title: '${percentage.toStringAsFixed(1)}%',
-                        titleStyle: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                        radius: 45,
-                      ),
-                      PieChartSectionData(
-                        value: (total - enrolled).clamp(0, double.infinity),
-                        color: Colors.grey.shade300,
-                        title: '',
-                        radius: 45,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 30),
-              _InfoRow(
-                label: 'Totla Students',
-                value: '${d.totalStudents}',
-              ),
-              _InfoRow(
-                label: 'Students In ${d.program.programName} Program',
-                value: '${d.program.totalStudents}',
-              ),
-              const SizedBox(height: 40),
             ],
           );
         },

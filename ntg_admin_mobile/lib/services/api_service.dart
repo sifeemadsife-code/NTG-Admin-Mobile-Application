@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:ntg_flutter_viewer/models/auth_response.dart';
 import 'package:ntg_flutter_viewer/models/program_details.dart';
+import 'package:ntg_flutter_viewer/models/report.dart';
+import 'package:ntg_flutter_viewer/models/student_details.dart';
+import 'package:ntg_flutter_viewer/models/student_evaluation.dart';
 import 'package:ntg_flutter_viewer/models/training_programs_list.dart';
-
 import '../models/teacher_list.dart';
 import '../models/teacher_profile.dart';
 import '../models/engineer_cards.dart';
@@ -12,18 +14,39 @@ import '../models/student.dart';
 
 class ApiService {
   static const String baseUrl = 'http://10.0.2.2:8080/api';
+  Future<StudentDetails> getStudentDetails(int id) async {
+    final res = await http.get(Uri.parse('$baseUrl/students/$id/details'));
+    _checkStatus(res);
+    return StudentDetails.fromJson(jsonDecode(res.body));
+  }
+
+  Future<List<StudentEvaluation>> getStudentEvaluations(int studentId) async {
+    final res = await http
+        .get(Uri.parse('$baseUrl/student-evaluations/student/$studentId'));
+    _checkStatus(res);
+    final List data = jsonDecode(res.body);
+    return data.map((e) => StudentEvaluation.fromJson(e)).toList();
+  }
+
+  Future<List<ReportModel>> getReports() async {
+    final res = await http.get(Uri.parse('$baseUrl/reports'));
+    _checkStatus(res);
+    final List data = jsonDecode(res.body);
+    return data.map((e) => ReportModel.fromJson(e)).toList();
+  }
 
   Future<AuthResponse> login(String email, String password) async {
-  final res = await http.post(
-    Uri.parse('$baseUrl/auth/login'),
-    headers: {'Content-Type': 'application/json'},
-    body: jsonEncode({'email': email, 'password': password}),
-  );
-  if (res.statusCode < 200 || res.statusCode >= 300) {
-    throw Exception('Invalid email or password');
+    final res = await http.post(
+      Uri.parse('$baseUrl/auth/login'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'email': email, 'password': password}),
+    );
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('Invalid email or password');
+    }
+    return AuthResponse.fromJson(jsonDecode(res.body));
   }
-  return AuthResponse.fromJson(jsonDecode(res.body));
-}
+
   Future<List<TeacherList>> getEngineers() async {
     final res = await http.get(Uri.parse('$baseUrl/teachers'));
     _checkStatus(res);
@@ -48,6 +71,7 @@ class ApiService {
     _checkStatus(res);
     return int.parse(res.body);
   }
+
   Future<int> getStudentsCount() async {
     final res = await http.get(Uri.parse('$baseUrl/students/count'));
     _checkStatus(res);

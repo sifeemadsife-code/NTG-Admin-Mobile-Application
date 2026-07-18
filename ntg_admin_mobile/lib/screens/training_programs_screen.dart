@@ -134,8 +134,7 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
                       ),
                       title: Text(e.programName),
                       subtitle: Text(
-                        'Start Date: ${DateFormat('dd/MM/yyyy').format(e.startDate)}',
-                      ),
+                          '${e.gradeName ?? '-'} • ${DateFormat('dd/MM/yyyy').format(e.startDate)}'),
                       trailing: const Icon(
                         Icons.arrow_right_sharp,
                         size: 30,
@@ -143,8 +142,10 @@ class _TrainingProgramsScreenState extends State<TrainingProgramsScreen> {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (_) =>
-                                ProgramDetailsScreen(programId: e.id)),
+                            builder: (_) => ProgramDetailsScreen(
+                                  programId: e.id,
+                                  gradeName: e?.gradeName,
+                                )),
                       ),
                     );
                   },

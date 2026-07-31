@@ -42,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
         _emailController.text.trim(),
         _passwordController.text,
       );
-      await AuthStorage.save(response.token, response.role);
+      await AuthStorage.save(response.token, response.role, response.userId);
 
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
@@ -63,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final isWide = screenWidth > 700;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: isWide
             ? Row(
@@ -104,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 Center(
                   child: Image.asset(
-                    'assets/images/logo.png',
+                    'lib/assets/images/logo.png',
                     height: 70,
                     errorBuilder: (_, __, ___) => const Icon(
                       Icons.school_rounded,
@@ -200,8 +200,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: 4,
                   children: [
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -269,17 +271,16 @@ class _DecorativePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
           Positioned(
-            right: -60,
-            bottom: -40,
+            left: -40,
+            top: -60,
             child: _circle(compact ? 260 : 420, _brandColor),
           ),
           Positioned(
-            right: 20,
+            right: 130,
             top: compact ? 10 : 120,
             child: _circle(compact ? 90 : 160, _brandColor.withOpacity(0.9)),
           ),

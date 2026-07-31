@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
+import 'package:ntg_flutter_viewer/screens/courses_screen.dart';
 import 'package:ntg_flutter_viewer/screens/reports_screen.dart';
 import 'package:ntg_flutter_viewer/screens/training_programs_screen.dart';
 import 'dashboard_screen.dart';
-import 'engineers_screen.dart';
-import 'students_screen.dart';
+import 'people_screen.dart';
+import '../services/notification_monitor.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,38 +17,45 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    NotificationMonitor.instance.start();
+  }
+
   final _pages = const [
     DashboardScreen(),
-    EngineersScreen(),
-    StudentsScreen(),
+    PeopleScreen(),
     ReportsScreen(),
     TrainingProgramsScreen(),
+    CoursesScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final inactiveColor =
-        Theme.of(context).colorScheme.onSurface.withOpacity(.75);
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: .75);
     final navBackground = Theme.of(context).cardColor;
 
     return Scaffold(
       body: _pages[_index],
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: Container(
             decoration: BoxDecoration(
               color: navBackground,
               borderRadius: BorderRadius.circular(30),
             ),
             child: GNav(
+              // Recreate the navigation state when its tab structure changes.
+              key: const ValueKey('main-navigation-v2'),
               rippleColor: const Color.fromARGB(255, 145, 18, 18),
               hoverColor: const Color.fromARGB(255, 66, 24, 24),
-              gap: 8,
+              gap: 4,
               activeColor: Colors.white,
               iconSize: 24,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
               duration: const Duration(milliseconds: 400),
               tabBackgroundColor: const Color(0xFF620000),
               color: inactiveColor,
@@ -63,12 +71,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   text: "Dashboard",
                 ),
                 GButton(
-                  icon: Icons.engineering_rounded,
-                  text: "Engineers",
-                ),
-                GButton(
-                  icon: Icons.school_rounded,
-                  text: "Students",
+                  icon: Icons.groups_rounded,
+                  text: "People",
                 ),
                 GButton(
                   icon: Icons.description_rounded,
@@ -77,6 +81,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 GButton(
                   icon: Icons.computer_rounded,
                   text: "Programs",
+                ),
+                GButton(
+                  icon: Icons.subject_rounded,
+                  text: "Subjects",
                 ),
               ],
             ),

@@ -82,12 +82,11 @@ class _EngineerDetailsScreenState extends State<EngineerDetailsScreen> {
                           fontSize: 22, fontWeight: FontWeight.bold))),
               Center(
                   child: Card(
-                color: Colors.green,
+                color: (d.profile.status ?? false) ? Colors.red : Colors.green,
                 child: Padding(
                   padding:
                       const EdgeInsets.symmetric(vertical: 5, horizontal: 15),
-                  child: Text(
-                      '${d.profile.status! ? 'Leave' : 'Active'} ' ?? ' - ',
+                  child: Text((d.profile.status ?? false) ? 'Leave' : 'Active',
                       style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -108,8 +107,8 @@ class _EngineerDetailsScreenState extends State<EngineerDetailsScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                       child: _MiniStat(
-                          label: 'Reports',
-                          value: '${d.cards.reports}',
+                          label: 'Feedback',
+                          value: '${d.feedback.length}',
                           color: const Color(0xFF8F0000))),
                   const SizedBox(width: 8),
                   Expanded(

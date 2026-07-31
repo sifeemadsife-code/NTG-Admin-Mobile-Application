@@ -30,9 +30,22 @@ class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Student Details'),
-        backgroundColor: const Color(0xFF620000),
+        title: const Text('Program Details'),
         foregroundColor: Colors.white,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w900,
+          fontSize: 28,
+        ),
+        centerTitle: true,
+        backgroundColor: const Color(0xFF620000),
+        toolbarHeight: 70,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            bottomRight: Radius.circular(30),
+            bottomLeft: Radius.circular(30),
+          ),
+        ),
       ),
       body: FutureBuilder<_Data>(
         future: _future,
@@ -46,27 +59,54 @@ class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(d.fullName,
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.bold)),
-              Text(d.email, style: const TextStyle(color: Colors.grey)),
-              Text('Grade: ${d.grade ?? '-'}'),
-              const SizedBox(height: 16),
-              Row(children: [
-                Expanded(child: _stat('Attendance', '${d.attendanceRate}%')),
-                Expanded(child: _stat('Violations', '${d.violationsCount}')),
-              ]),
-              const SizedBox(height: 20),
+              Center(
+                child: CircleAvatar(
+                  radius: 40,
+                  backgroundColor: const Color(0xFF620000),
+                  child: Text(
+                    '${d.id}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 28,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: 10,
+              ),
+              Center(
+                child: Column(
+                  children: [
+                    Text(d.fullName,
+                        style: const TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.bold)),
+                    Text(d.email, style: const TextStyle(color: Colors.grey)),
+                    Text('Grade: ${d.grade ?? '-'}'),
+                    const SizedBox(height: 16),
+                    Row(spacing: 15, children: [
+                      Expanded(
+                          child: _stat('Attendance', '${d.attendanceRate}%')),
+                      Expanded(
+                          child: _stat('Violations', '${d.violationsCount}')),
+                    ]),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 30),
               const Text('Subjects',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               for (final s in d.subjects)
                 ListTile(
                   title: Text(s.subjectName),
-                  subtitle: Text(
-                      'Midterm: ${s.midterm ?? '-'}  Final: ${s.finalScore ?? '-'}'),
-                  trailing: Text('${s.total}'),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Text(
+                        'Midterm: ${s.midterm ?? '-'}    Final: ${s.finalScore ?? '-'}'),
+                  ),
+                  trailing: Text('Total: ${s.total}'),
                 ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 30),
               const Text('Evaluations',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               if (evals.isEmpty)

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:ntg_flutter_viewer/models/courses.dart';
 import 'package:ntg_flutter_viewer/screens/settings.dart';
+import 'package:ntg_flutter_viewer/screens/notifications_screen.dart';
 import '../services/api_service.dart';
 import '../models/teacher_list.dart';
 import '../models/student.dart';
@@ -25,7 +27,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<_DashboardData> _load() async {
     final engineers = await _api.getEngineers();
     final students = await _api.getStudents();
-    return _DashboardData(engineers: engineers, students: students);
+    final courses = await _api.getAllCourses();
+    return _DashboardData(
+        engineers: engineers, students: students, courses: courses);
   }
 
   Future<void> _refresh() async {
@@ -54,6 +58,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         toolbarHeight: 70,
         actions: [
+          IconButton(
+            tooltip: 'Notifications',
+            onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => const NotificationsScreen())),
+            icon: const Icon(Icons.notifications_outlined,
+                color: Colors.white, size: 30),
+          ),
           IconButton(
               onPressed: () {
                 Navigator.push(context,
@@ -87,82 +100,108 @@ class _DashboardScreenState extends State<DashboardScreen> {
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _StatCard(
-                        title: 'Engineers',
-                        value: '${data.engineers.length}',
-                        icon: Icons.engineering,
-                        color: const Color(0xFF05172F),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _StatCard(
-                        title: 'Students',
-                        value: '${data.students.length}',
-                        icon: Icons.school,
-                        color: const Color(0xFF620000),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FutureBuilder<int>(
-                        future: _api.getProgramsCount(),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const _StatCard(
-                              title: 'Programs',
-                              value: '...',
-                              icon: Icons.computer_rounded,
-                              color: Color(0xFF05172F),
-                            );
-                          }
-
-                          if (snapshot.hasError) {
-                            return const _StatCard(
-                              title: 'Programs',
-                              value: '0',
-                              icon: Icons.computer_rounded,
-                              color: Color(0xFF05172F),
-                            );
-                          }
-
-                          return _StatCard(
-                            title: 'Programs',
-                            value: snapshot.data.toString(),
-                            icon: Icons.computer_rounded,
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final cardWidth = constraints.maxWidth >= 720
+                        ? (constraints.maxWidth - 24) / 3
+                        : (constraints.maxWidth - 12) / 2;
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        SizedBox(
+                          width: cardWidth,
+                          child: _StatCard(
+                            title: 'Engineers',
+                            value: '${data.engineers.length}',
+                            icon: Icons.engineering,
                             color: const Color(0xFF05172F),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: cardWidth,
+                          child: _StatCard(
+                            title: 'Students',
+                            value: '${data.students.length}',
+                            icon: Icons.school,
+                            color: const Color(0xFF620000),
+                          ),
+                        ),
+                        SizedBox(
+                          width: cardWidth,
+                          child: FutureBuilder<int>(
+                            future: _api.getProgramsCount(),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return const _StatCard(
+                                  title: 'Programs',
+                                  value: '...',
+                                  icon: Icons.computer_rounded,
+                                  color: Color(0xFF620000),
+                                );
+                              }
+
+                              if (snapshot.hasError) {
+                                return const _StatCard(
+                                  title: 'Programs',
+                                  value: '0',
+                                  icon: Icons.computer_rounded,
+                                  color: Color(0xFF620000),
+                                );
+                              }
+
+                              return _StatCard(
+                                title: 'Programs',
+                                value: snapshot.data.toString(),
+                                icon: Icons.computer_rounded,
+                                color: const Color(0xFF620000),
+                              );
+                            },
+                          ),
+                        ),
+                        SizedBox(
+                          width: cardWidth,
+                          child: _StatCard(
+                            title: 'IT Subjects',
+                            value: '${data.courses.length}',
+                            icon: Icons.subject_rounded,
+                            color: const Color(0xFF05172F),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 24),
                 const Padding(
-                  padding: EdgeInsets.all(8),
+                  padding: EdgeInsets.symmetric(horizontal: 4),
                   child: Text('Experience by Engineer',
                       style:
-                          TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+                          TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(height: 12),
-                SizedBox(
-                    height: 240,
-                    child: _ExperienceBarChart(engineers: data.engineers)),
+                Card(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(12, 18, 12, 8),
+                    child: SizedBox(
+                        height: 230,
+                        child: _ExperienceBarChart(engineers: data.engineers)),
+                  ),
+                ),
                 const SizedBox(height: 24),
                 const Padding(
-                  padding: EdgeInsets.all(8),
+                  padding: EdgeInsets.symmetric(horizontal: 4),
                   child: Text('Students: Active vs Inactive',
                       style:
-                          TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+                          TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(height: 12),
-                SizedBox(
-                    height: 220,
-                    child: _StudentsStatusPieChart(students: data.students)),
+                Card(
+                  child: SizedBox(
+                      height: 220,
+                      child: _StudentsStatusPieChart(students: data.students)),
+                ),
               ],
             );
           },
@@ -175,7 +214,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 class _DashboardData {
   final List<TeacherList> engineers;
   final List<StudentModel> students;
-  _DashboardData({required this.engineers, required this.students});
+  final List<Courses> courses;
+  _DashboardData(
+      {required this.engineers, required this.students, required this.courses});
 }
 
 class _StatCard extends StatelessWidget {
@@ -228,7 +269,7 @@ class _ExperienceBarChart extends StatelessWidget {
     return BarChart(
       BarChartData(
         alignment: BarChartAlignment.spaceAround,
-        maxY: (maxExp + 2).toDouble(),
+        maxY: (maxExp).toDouble(),
         barTouchData: BarTouchData(enabled: true),
         titlesData: FlTitlesData(
           leftTitles: const AxisTitles(

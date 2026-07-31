@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:ntg_flutter_viewer/models/auth_response.dart';
+import 'package:ntg_flutter_viewer/models/courses.dart';
 import 'package:ntg_flutter_viewer/models/program_details.dart';
 import 'package:ntg_flutter_viewer/models/report.dart';
 import 'package:ntg_flutter_viewer/models/student_details.dart';
@@ -11,6 +12,7 @@ import '../models/teacher_profile.dart';
 import '../models/engineer_cards.dart';
 import '../models/engineer_feedback.dart';
 import '../models/student.dart';
+import '../models/app_notification.dart';
 
 class ApiService {
   static const String baseUrl = 'http://10.0.2.2:8080/api';
@@ -28,11 +30,31 @@ class ApiService {
     return data.map((e) => StudentEvaluation.fromJson(e)).toList();
   }
 
-  Future<List<ReportModel>> getReports() async {
-    final res = await http.get(Uri.parse('$baseUrl/reports'));
+  Future<List<ReportModel>> getInboxReports(int userId) async {
+    final res = await http.get(Uri.parse('$baseUrl/reports/inbox/$userId'));
     _checkStatus(res);
     final List data = jsonDecode(res.body);
     return data.map((e) => ReportModel.fromJson(e)).toList();
+  }
+
+  Future<List<ReportModel>> getSentReports(int userId) async {
+    final res = await http.get(Uri.parse('$baseUrl/reports/sent/$userId'));
+    _checkStatus(res);
+    final List data = jsonDecode(res.body);
+    return data.map((e) => ReportModel.fromJson(e)).toList();
+  }
+
+  Future<List<AppNotification>> getNotifications(int userId) async {
+    final res =
+        await http.get(Uri.parse('$baseUrl/notifications/user/$userId'));
+    _checkStatus(res);
+    final List data = jsonDecode(res.body);
+    return data.map((e) => AppNotification.fromJson(e)).toList();
+  }
+
+  Future<void> deleteNotification(int id) async {
+    final res = await http.delete(Uri.parse('$baseUrl/notifications/$id'));
+    _checkStatus(res);
   }
 
   Future<AuthResponse> login(String email, String password) async {
@@ -52,6 +74,14 @@ class ApiService {
     _checkStatus(res);
     final List data = jsonDecode(res.body);
     return data.map((e) => TeacherList.fromJson(e)).toList();
+  }
+
+  Future<List<Courses>> getAllCourses() async {
+    final res = await http.get(Uri.parse('$baseUrl/courses'));
+    _checkStatus(res);
+    final List data = jsonDecode(res.body);
+    print(res);
+    return data.map((e) => Courses.fromJson(e)).toList();
   }
 
   Future<TeacherProfile> getEngineerProfile(int id) async {

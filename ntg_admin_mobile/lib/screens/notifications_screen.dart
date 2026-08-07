@@ -82,10 +82,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               if (snapshot.connectionState != ConnectionState.done) {
                 return const Center(child: CircularProgressIndicator());
               }
-              if (snapshot.hasError)
+              if (snapshot.hasError) {
                 return Center(child: Text('Error: ${snapshot.error}'));
+              }
               final items = snapshot.data ?? [];
-              if (items.isEmpty)
+              if (items.isEmpty) {
                 return Center(
                   child: Column(
                     spacing: 15,
@@ -105,6 +106,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ],
                   ),
                 );
+              }
               return ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 itemCount: items.length,

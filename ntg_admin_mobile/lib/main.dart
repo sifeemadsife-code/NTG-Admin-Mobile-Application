@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:ntg_flutter_viewer/screens/courses_screen.dart';
 import 'package:ntg_flutter_viewer/screens/login_screen.dart';
 import 'theme/theme_controller.dart';
 
